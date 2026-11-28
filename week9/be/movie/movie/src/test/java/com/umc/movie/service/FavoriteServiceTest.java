@@ -1,0 +1,56 @@
+package com.umc.movie.service;
+
+import com.umc.movie.dto.CreateFavoriteRequest;
+import com.umc.movie.entity.Favorite;
+import com.umc.movie.entity.Member;
+import com.umc.movie.exception.ApiException;
+import com.umc.movie.repository.FavoriteRepository;
+import com.umc.movie.repository.MemberRepository;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
+class FavoriteServiceTest {
+    @Mock private FavoriteRepository favoriteRepository;
+    @Mock private MemberRepository memberRepository;
+    @InjectMocks private FavoriteService favoriteService;
+
+    @Test
+    @DisplayName("즐겨찾기하지 않은 영화면 즐겨찾기를 저장한다")
+    void createsFavorite() {
+        given(memberRepository.findById(1L)).willReturn(Optional.of(Member.builder().build()));
+        given(favoriteRepository.save(any(Favorite.class))).willAnswer(call -> call.getArgument(0));
+
+        assertThat(favoriteService.create(1L, new CreateFavoriteRequest(550L)).movieId()).isEqualTo(550L);
+        verify(favoriteRepository).save(any(Favorite.class));
+    }
+
+    @Test
+    @DisplayName("이미 즐겨찾기한 영화면 409와 FAVORITE409_1을 반환한다")
+    void rejectsDuplicateFavorite() {
+        given(memberRepository.findById(1L)).willReturn(Optional.of(Member.builder().build()));
+        given(favoriteRepository.existsByMember_MemberIdAndMovieId(1L, 550L)).willReturn(true);
+
+        assertThatExceptionOfType(ApiException.class)
+                .isThrownBy(() -> favoriteService.create(1L, new CreateFavoriteRequest(550L)))
+                .satisfies(error -> {
+                    assertThat(error.getStatus()).isEqualTo(HttpStatus.CONFLICT);
+                    assertThat(error.getCode()).isEqualTo("FAVORITE409_1");
+                });
+        verify(favoriteRepository, never()).save(any(Favorite.class));
+    }
+}
