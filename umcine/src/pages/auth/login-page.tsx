@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { AuthCard } from "../../components/auth/auth-card";
 import { TextField } from "../../components/auth/text-field";
+import { useLoginMutation } from "../../hooks/use-login-mutation";
 import { EMAIL_REGEX } from "../../utils/auth/validation";
 
 const DEFAULT_FORM = { email: "", password: "" };
@@ -10,7 +11,7 @@ type LoginFormKey = keyof typeof DEFAULT_FORM;
 
 export function LoginPage() {
   const [form, setForm] = useState(DEFAULT_FORM);
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const loginMutation = useLoginMutation();
 
   const isEmailValid = EMAIL_REGEX.test(form.email.trim());
   // 로그인에서는 비밀번호 규칙까지 검사 안 하고 입력 여부만 확인 (서버와 동일)
@@ -24,9 +25,8 @@ export function LoginPage() {
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!canSubmit) return;
-    // 이번 주는 퍼블리싱까지. POST /auth/login 연결은 8주차에서 진행
-    setSubmittedEmail(form.email.trim());
+    if (!canSubmit || loginMutation.isPending) return;
+    loginMutation.mutate({ email: form.email.trim(), password: form.password });
   };
 
   return (
@@ -57,18 +57,11 @@ export function LoginPage() {
 
         <button
           type="submit"
-          disabled={!canSubmit}
+          disabled={!canSubmit || loginMutation.isPending}
           className="mt-2 h-12 rounded-lg bg-blue-600 text-[15px] font-semibold text-white disabled:bg-gray-300"
         >
-          로그인
+          {loginMutation.isPending ? "로그인 중" : "로그인"}
         </button>
-
-        {submittedEmail && (
-          <p className="m-0 rounded-lg bg-[#f6f7f9] px-4 py-3 text-sm text-gray-600" role="status">
-            <strong className="text-[#191b1f]">{submittedEmail}</strong> 계정으로 로그인을
-            요청했어요.
-          </p>
-        )}
 
         <p className="m-0 text-center text-sm text-gray-500">
           아직 회원이 아닌가요?{" "}
