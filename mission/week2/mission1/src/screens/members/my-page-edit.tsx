@@ -1,4 +1,7 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import type { MemberInfo } from "../../api/members/me";
 import { AuthLayout } from "../../components/auth/auth-layout";
@@ -25,7 +28,7 @@ export function MyPageEdit() {
 }
 
 function EditForm({ me }: { me: MemberInfo }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const updateMeMutation = useUpdateMeMutation();
   const [nickname, setNickname] = useState(me.nickname);
 
@@ -42,7 +45,7 @@ function EditForm({ me }: { me: MemberInfo }) {
     // 캐시 갱신(setQueryData)은 훅에서 하고, 화면 이동만 여기서 처리해요.
     updateMeMutation.mutate(
       { nickname: trimmedNickname },
-      { onSuccess: () => navigate({ to: "/me" }) },
+      { onSuccess: () => router.push("/me") },
     );
   };
 
@@ -73,7 +76,7 @@ function EditForm({ me }: { me: MemberInfo }) {
           {updateMeMutation.isPending ? "저장 중" : "저장하기"}
         </SubmitButton>
         <Link
-          to="/me"
+          href="/me"
           className="flex h-[46px] items-center justify-center rounded-lg border border-line bg-surface text-[15px] font-extrabold text-ink-secondary hover:bg-page"
         >
           취소

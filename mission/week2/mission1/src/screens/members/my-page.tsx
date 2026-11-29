@@ -1,5 +1,7 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import type { Favorite } from "../../api/favorites/favorites";
 import { movieDetailQueryOptions } from "../../api/movies/movie-detail-query";
 import { AuthLayout } from "../../components/auth/auth-layout";
@@ -66,7 +68,7 @@ export function MyPage() {
 
       <div className="flex gap-2.5">
         <Link
-          to="/me/edit"
+          href="/me/edit"
           className="flex h-[46px] flex-1 items-center justify-center gap-2 rounded-lg border border-line bg-surface text-[15px] font-extrabold hover:bg-page"
         >
           <img src="/icons/edit.svg" alt="" width={20} height={20} />
@@ -128,12 +130,12 @@ function FavoriteMovieItem({ favorite }: { favorite: Favorite }) {
 
   return (
     <Link
-      to="/movies/$movieId"
-      params={{ movieId: String(favorite.movieId) }}
+      href={`/movies/${favorite.movieId}`}
       className="flex flex-col gap-1"
     >
       <MovieImage
         className="aspect-[2/3] w-full rounded-lg bg-page"
+        sizes="140px"
         src={getTmdbPosterUrl(movie?.poster_path ?? null)}
         alt={movie ? `${movie.title} 포스터` : ""}
       />

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "next/navigation";
 import {
   useFavoritesQuery,
   useFavoriteStatusQuery,
@@ -24,13 +24,13 @@ type ButtonProps = Omit<BookmarkButtonProps, "variant">;
 /** 로그인 확인 후 즐겨찾기 등록·해제 요청을 보내요. */
 function useToggleFavorite(movieId: number, isFavorite: boolean) {
   const accessToken = useAuthStore((state) => state.accessToken);
-  const navigate = useNavigate();
+  const router = useRouter();
   const toggleMutation = useToggleFavoriteMutation();
 
   const toggle = () => {
     if (!accessToken) {
       alert("로그인 후 즐겨찾기할 수 있어요.");
-      navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
     if (toggleMutation.isPending) return;

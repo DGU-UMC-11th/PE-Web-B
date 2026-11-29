@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
 import type { Rating } from "../../api/ratings/ratings";
 import {
@@ -35,7 +35,7 @@ function MyRatingContent({ movieId }: MyRatingPanelProps) {
   if (!accessToken) {
     return (
       <p className="text-sm text-ink-secondary">
-        <Link to="/login" className="font-extrabold text-primary">
+        <Link href="/login" className="font-extrabold text-primary">
           로그인
         </Link>
         하면 평점을 남길 수 있어요.

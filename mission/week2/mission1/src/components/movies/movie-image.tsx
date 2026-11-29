@@ -1,13 +1,17 @@
+import Image from "next/image";
 import { cn } from "../../utils/cn";
 
 interface MovieImageProps {
   src: string | null;
   alt: string;
+  // 화면에서 차지하는 너비. next/image가 이 값에 맞는 크기의 이미지를 골라요.
+  sizes: string;
   className?: string;
 }
 
-// URL이 없으면 <img>를 그리지 않고 같은 영역에 "이미지 없음"을 표시.
-export function MovieImage({ src, alt, className }: MovieImageProps) {
+// URL이 없으면 이미지를 그리지 않고 같은 영역에 "이미지 없음"을 표시.
+// className은 바깥 영역(크기·모서리)에 적용하고, 이미지는 fill로 그 영역을 채워요.
+export function MovieImage({ src, alt, sizes, className }: MovieImageProps) {
   if (!src) {
     return (
       <div
@@ -25,11 +29,15 @@ export function MovieImage({ src, alt, className }: MovieImageProps) {
   }
 
   return (
-    <img
-      className={cn("object-cover", className)}
-      src={src}
-      alt={alt}
-      aria-hidden={alt ? undefined : true}
-    />
+    <div className={cn("relative overflow-hidden", className)}>
+      <Image
+        className="object-cover"
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        aria-hidden={alt ? undefined : true}
+      />
+    </div>
   );
 }

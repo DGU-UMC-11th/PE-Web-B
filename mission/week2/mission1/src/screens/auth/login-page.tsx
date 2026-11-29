@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
 import { AuthLayout } from "../../components/auth/auth-layout";
 import { FormField, SubmitButton } from "../../components/auth/form-field";
@@ -68,7 +70,7 @@ export function LoginPage() {
 
       <p className="mt-2 text-center text-[13px] text-ink-tertiary">
         아직 계정이 없나요?{" "}
-        <Link to="/signup" className="font-extrabold text-primary">
+        <Link href="/signup" className="font-extrabold text-primary">
           회원가입
         </Link>
       </p>
