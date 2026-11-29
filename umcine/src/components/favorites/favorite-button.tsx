@@ -1,4 +1,6 @@
-import { useNavigate } from "@tanstack/react-router";
+"use client";
+
+import { useRouter } from "next/navigation";
 import { useFavoriteStatusQuery, useToggleFavoriteMutation } from "../../hooks/use-favorites";
 import { useAuthStore } from "../../stores/auth-store";
 import { cn } from "../../utils/cn";
@@ -6,7 +8,7 @@ import { cn } from "../../utils/cn";
 // 4주차 로컬 북마크(zustand) 대신 서버 즐겨찾기 API로 상태를 가져와요.
 export function FavoriteButton({ movieId, title, className }: { movieId: number; title: string; className?: string }) {
   const accessToken = useAuthStore((state) => state.accessToken);
-  const navigate = useNavigate();
+  const router = useRouter();
   const statusQuery = useFavoriteStatusQuery(movieId);
   const toggleMutation = useToggleFavoriteMutation(movieId);
   const isFavorite = statusQuery.data ?? false;
@@ -14,7 +16,7 @@ export function FavoriteButton({ movieId, title, className }: { movieId: number;
   const handleClick = () => {
     if (!accessToken) {
       alert("로그인 후 즐겨찾기할 수 있어요.");
-      navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
     toggleMutation.mutate(isFavorite);
