@@ -1,14 +1,38 @@
 import { useState } from "react";
+import type { MemberInfo } from "@/api/members/me";
+import { useMeQuery } from "@/hooks/use-me-query";
+import { useUpdateMeMutation } from "@/hooks/use-update-me-mutation";
 
-// 로그인 API 연결 전까지 사용하는 임시 사용자 정보
-const SAMPLE_USER = { nickname: "gs0428", email: "gwangsoo@cinemalab.kr" };
-
+// 내 정보를 불러온 뒤에 폼을 그려서, 닉네임 입력 초기값을 서버 값으로 채워요.
 export function MyPageEdit() {
-  const [nickname, setNickname] = useState(SAMPLE_USER.nickname);
+  const meQuery = useMeQuery();
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    // 정보 수정 API 연결은 이후 단계에서 추가
+  if (meQuery.isPending) {
+    return <p className="px-20 py-6 text-sm text-[#606774]">불러오는 중이에요.</p>;
+  }
+  if (meQuery.isError) {
+    return (
+      <p className="px-20 py-6 text-sm text-[#606774]">
+        내 정보를 불러오지 못했어요.
+      </p>
+    );
+  }
+
+  return <MyPageEditForm member={meQuery.data} />;
+}
+
+function MyPageEditForm({ member }: { member: MemberInfo }) {
+  const [nickname, setNickname] = useState(member.nickname);
+
+  const updateMeMutation = useUpdateMeMutation();
+  const trimmedNickname = nickname.trim();
+  const canSubmit = trimmedNickname.length >= 2 && trimmedNickname.length <= 12;
+
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canSubmit || updateMeMutation.isPending) return;
+
+    updateMeMutation.mutate({ nickname: trimmedNickname });
   };
 
   const labelClass = "mb-1.5 block text-[13px] font-bold text-[#17191e]";
@@ -20,16 +44,19 @@ export function MyPageEdit() {
       <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-[32px] font-bold text-[#17191e]">내 정보 수정</h1>
+            <h1 className="text-[32px] font-bold text-[#17191e]">
+              내 정보 수정
+            </h1>
             <p className="mt-1 text-xs text-[#606774]">
               닉네임과 프로필 이미지만 변경할 수 있어요.
             </p>
           </div>
           <button
             type="submit"
+            disabled={!canSubmit || updateMeMutation.isPending}
             className="h-[42px] rounded-lg bg-[#2563eb] px-4 text-sm font-extrabold text-white"
           >
-            변경사항 저장
+            {updateMeMutation.isPending ? "저장 중" : "저장"}
           </button>
         </div>
 
@@ -83,7 +110,7 @@ export function MyPageEdit() {
               <input
                 id="email"
                 type="email"
-                value={SAMPLE_USER.email}
+                value={member.email}
                 readOnly
                 className={inputClass}
               />

@@ -1,20 +1,27 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import MovieGrid from "@/components/movies/movie-grid";
 import Pagination from "@/components/movies/pagination";
 import { movieQueries } from "@/api/movies/movie-queries";
-import { useBookmarkStore } from "@/stores/bookmark-store";
-
-// 로그인 API 연결 전까지 사용하는 임시 사용자 정보
-const SAMPLE_USER = { nickname: "gs0428", email: "gwangsoo@cinemalab.kr" };
+import type { TmdbMovieListItem } from "@/api/movies/models";
+import { useFavoritesQuery } from "@/hooks/use-favorites";
+import { useMeQuery } from "@/hooks/use-me-query";
 
 export function MyPage() {
-  const bookmarkedMovieIds = useBookmarkStore(
-    (state) => state.bookmarkedMovieIds,
-  );
-  const moviesQuery = useQuery(movieQueries.list(1));
-  const favorites = (moviesQuery.data?.results ?? []).filter((movie) =>
-    bookmarkedMovieIds.includes(movie.id),
+  const meQuery = useMeQuery();
+
+  // 서버는 즐겨찾기한 영화의 movieId만 주므로, 영화 정보는 TMDB 상세를 병렬로 조회해요.
+  const favoritesQuery = useFavoritesQuery();
+  const movieQueriesResult = useQueries({
+    queries: (favoritesQuery.data ?? []).map((favorite) =>
+      movieQueries.detail(favorite.movieId),
+    ),
+  });
+
+  const isLoading =
+    favoritesQuery.isLoading || movieQueriesResult.some((q) => q.isLoading);
+  const favorites: TmdbMovieListItem[] = movieQueriesResult.flatMap((q) =>
+    q.data ? [{ ...q.data, genre_ids: q.data.genres.map((g) => g.id) }] : [],
   );
 
   return (
@@ -39,13 +46,13 @@ export function MyPage() {
             <div>
               <dt className="text-xs text-[#969da8]">닉네임</dt>
               <dd className="text-sm font-bold text-[#17191e]">
-                {SAMPLE_USER.nickname}
+                {meQuery.data?.nickname ?? "-"}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-[#969da8]">이메일</dt>
               <dd className="text-sm font-bold text-[#17191e]">
-                {SAMPLE_USER.email}
+                {meQuery.data?.email ?? "-"}
               </dd>
             </div>
           </dl>
@@ -54,7 +61,13 @@ export function MyPage() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-base font-bold text-[#17191e]">내 즐겨찾기</h2>
-        {favorites.length === 0 ? (
+        {isLoading ? (
+          <p className="text-sm text-[#606774]">즐겨찾기를 불러오는 중이에요.</p>
+        ) : favoritesQuery.isError ? (
+          <p className="text-sm text-[#606774]">
+            즐겨찾기를 불러오지 못했어요.
+          </p>
+        ) : favorites.length === 0 ? (
           <p className="text-sm text-[#606774]">즐겨찾기한 영화가 없어요.</p>
         ) : (
           <MovieGrid movies={favorites} />

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useLoginMutation } from "@/hooks/use-login-mutation";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_FORM = { email: "", password: "" };
 
 type FormKey = keyof typeof DEFAULT_FORM;
@@ -12,9 +14,18 @@ export function LoginPage() {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    // 로그인 API 연결은 이후 단계에서 추가
+  const loginMutation = useLoginMutation();
+  const canSubmit =
+    EMAIL_REGEX.test(form.email.trim()) && form.password.length > 0;
+
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canSubmit || loginMutation.isPending) return;
+
+    loginMutation.mutate({
+      email: form.email.trim(),
+      password: form.password,
+    });
   };
 
   const labelClass = "mb-1.5 block text-[13px] font-bold text-[#17191e]";
@@ -66,9 +77,10 @@ export function LoginPage() {
 
       <button
         type="submit"
+        disabled={!canSubmit || loginMutation.isPending}
         className="h-12 w-full rounded-lg bg-[#2563eb] text-sm font-bold text-white"
       >
-        로그인
+        {loginMutation.isPending ? "로그인 중" : "로그인"}
       </button>
 
       <p className="text-center text-xs text-[#606774]">

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { checkEmailDuplicate } from "@/api/members/check-email-duplicate";
 import { checkNicknameDuplicate } from "@/api/members/check-nickname-duplicate";
-import { signup } from "@/api/members/signup";
+import { useSignupMutation } from "@/hooks/use-signup-mutation";
 // import { useNavigate } from "@tanstack/react-router";
 
 // 이메일 형식 검사
@@ -50,7 +50,6 @@ export function SignupPage() {
     nickname: DEFAULT_DUPLICATE_CHECK,
   });
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   // const navigate = useNavigate();
 
   // 모든 입력값이 유효하면 제출 버튼 활성화
@@ -116,25 +115,18 @@ export function SignupPage() {
     }
   };
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!canSubmit || isSubmitting) return;
+  const signupMutation = useSignupMutation();
 
-    setIsSubmitting(true);
-    try {
-      const response = await signup({
-        email: form.email.trim(),
-        nickname: form.nickname.trim(),
-        password: form.password,
-      });
-      alert(response.message);
-      // 로그인 페이지 연결 후 주석 해제
-      // navigate({ to: "/login" });
-    } catch {
-      alert("회원가입에 실패했어요. 다시 시도해 주세요.");
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!canSubmit || signupMutation.isPending) return;
+
+    signupMutation.mutate({
+      email: form.email.trim(),
+      nickname: form.nickname.trim(),
+      password: form.password,
+    });
   };
 
   const labelClass = "mb-1.5 block text-[13px] font-bold text-[#17191e]";
@@ -205,7 +197,9 @@ export function SignupPage() {
           </button>
         </div>
         {showNicknameError && (
-          <p className={errorClass}>닉네임은 2자 이상 12자 이하로 입력해야 해요.</p>
+          <p className={errorClass}>
+            닉네임은 2자 이상 12자 이하로 입력해야 해요.
+          </p>
         )}
       </div>
 
@@ -247,10 +241,10 @@ export function SignupPage() {
 
       <button
         type="submit"
-        disabled={!canSubmit || isSubmitting}
+        disabled={!canSubmit || signupMutation.isPending}
         className="h-12 w-full rounded-lg bg-[#2563eb] text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {isSubmitting ? "가입 중" : "가입하기"}
+        {signupMutation.isPending ? "가입 중" : "가입하기"}
       </button>
     </form>
   );
