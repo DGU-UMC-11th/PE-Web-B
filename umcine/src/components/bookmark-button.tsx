@@ -1,3 +1,5 @@
+"use client";
+
 //bookmark-button.tsx
 
 import { useBookmarkStore } from "../stores/bookmark-store";
