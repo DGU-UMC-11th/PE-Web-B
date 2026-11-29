@@ -21,6 +21,7 @@ export const useBookmarkStore = create<BookmarkStore>()(
         }),
         {
             name: "umcine-bookmark-store", //저장 key
+            skipHydration: true, // 서버엔 localStorage가 없음 → Providers에서 마운트 후 rehydrate
             storage: createJSONStorage(() => localStorage), //저장 위치
             partialize: (state) => ({
                 bookmarkedMovieIds: state.bookmarkedMovieIds, //저장할꺼

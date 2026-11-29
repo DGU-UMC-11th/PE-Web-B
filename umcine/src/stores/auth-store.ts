@@ -16,6 +16,7 @@ export const useAuthStore = create<AuthStore>()(
       name: "umcine-auth-store",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ accessToken: state.accessToken }),
+      skipHydration: true, // 서버엔 localStorage가 없음 → Providers에서 마운트 후 rehydrate
     },
   ),
 );

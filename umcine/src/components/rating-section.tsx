@@ -1,6 +1,8 @@
+"use client";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { getMemberRatings } from "../api/ratings";
 import {
   useCreateRatingMutation,
@@ -38,7 +40,7 @@ export function RatingSection({ movieId }: { movieId: number }) {
   if (memberId === null) {
     return (
       <p className="mt-6 text-sm text-gray-500">
-        <Link to="/login" className="text-brand underline">로그인</Link>하면 평점을 남길 수 있어요.
+        <Link href="/login" className="text-brand underline">로그인</Link>하면 평점을 남길 수 있어요.
       </p>
     );
   }

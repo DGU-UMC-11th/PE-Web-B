@@ -1,5 +1,7 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { getFavorites } from "../api/favorites";
 import { getMovieDetail } from "../api/movies/get-movie-detail";
 import { toMovieDetail } from "../utils/movies/movie-adapter";
@@ -35,7 +37,7 @@ function FavoriteMovieItem({ movieId }: { movieId: number }) {
 
   return (
     <li className="min-w-0">
-      <Link to="/movies/$movieId" params={{ movieId: String(movieId) }}>
+      <Link href={`/movies/${movieId}`}>
         {movie ? (
           <Poster
             src={movie.posterUrl}
