@@ -1,5 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { movieDetailQueryOptions } from "../../api/movies/movie-detail-query";
 import { BookmarkButton } from "../../components/movies/bookmark-button";
 import { MovieImage } from "../../components/movies/movie-image";
@@ -8,7 +11,7 @@ import { formatReleaseDate, formatRuntime } from "../../utils/movies/format-movi
 import { getMovieDetailErrorMessage } from "../../utils/movies/get-movie-detail-error-message";
 import { getTmdbBackdropUrl, getTmdbPosterUrl } from "../../utils/movies/tmdb-image";
 
-function DetailStatus({ children }: { children: string }) {
+export function DetailStatus({ children }: { children: string }) {
   return (
     <main className="mx-auto max-w-[1440px] px-20 py-20 text-center text-ink-secondary">
       {children}
@@ -17,7 +20,7 @@ function DetailStatus({ children }: { children: string }) {
 }
 
 export function MovieDetailPage() {
-  const { movieId: movieIdParam } = useParams({ from: "/movies/$movieId" });
+  const { movieId: movieIdParam } = useParams<{ movieId: string }>();
   const movieId = Number(movieIdParam);
   const isValidMovieId = Number.isInteger(movieId) && movieId > 0;
 
@@ -43,11 +46,12 @@ export function MovieDetailPage() {
       <section className="relative h-[360px] overflow-hidden bg-ink">
         <MovieImage
           className="absolute inset-0 size-full bg-ink-secondary text-white/70"
+          sizes="100vw"
           src={getTmdbBackdropUrl(movie.backdrop_path)}
           alt=""
         />
         <div className="relative mx-auto flex h-full max-w-[1440px] flex-col justify-between px-20 py-6 text-white">
-          <Link to="/" className="flex items-center gap-1 self-start text-[13px] font-bold">
+          <Link href="/" className="flex items-center gap-1 self-start text-[13px] font-bold">
             <img src="/icons/back.svg" alt="" width={24} height={24} />
             영화 목록
           </Link>
@@ -69,6 +73,7 @@ export function MovieDetailPage() {
       <div className="mx-auto flex max-w-[1440px] items-start gap-8 px-20 py-6">
         <MovieImage
           className="h-[286px] w-[200px] shrink-0 rounded-[10px] shadow-[0_12px_30px_rgba(12,15,20,0.12)]"
+          sizes="200px"
           src={getTmdbPosterUrl(movie.poster_path)}
           alt={`${movie.title} 포스터`}
         />

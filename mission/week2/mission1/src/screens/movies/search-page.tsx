@@ -1,5 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { searchMovies } from "../../api/movies/search-movies";
 import { BookmarkButton } from "../../components/movies/bookmark-button";
@@ -9,8 +12,9 @@ import { formatReleaseDate } from "../../utils/movies/format-movie";
 import { getTmdbPosterUrl } from "../../utils/movies/tmdb-image";
 
 export function SearchPage() {
-  const { query } = useSearch({ from: "/search" });
-  const navigate = useNavigate({ from: "/search" });
+  const searchParams = useSearchParams();
+  const query = searchParams.get("query") ?? undefined;
+  const router = useRouter();
   const [searchText, setSearchText] = useState(query ?? "");
   const [syncedQuery, setSyncedQuery] = useState(query);
 
@@ -33,9 +37,7 @@ export function SearchPage() {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextQuery = searchText.trim();
-    navigate({
-      search: nextQuery ? { query: nextQuery } : {},
-    });
+    router.push(nextQuery ? `/search?${new URLSearchParams({ query: nextQuery })}` : "/search");
   }
 
   if (!normalizedQuery) {
@@ -89,6 +91,7 @@ export function SearchPage() {
               <div className="relative h-[190px] w-[126px] shrink-0 overflow-hidden rounded-[10px] bg-page">
                 <MovieImage
                   className="size-full"
+                  sizes="126px"
                   src={getTmdbPosterUrl(movie.poster_path)}
                   alt={`${movie.title} 포스터`}
                 />
@@ -108,8 +111,7 @@ export function SearchPage() {
                   {movie.overview || "줄거리 정보가 없어요."}
                 </p>
                 <Link
-                  to="/movies/$movieId"
-                  params={{ movieId: String(movie.id) }}
+                  href={`/movies/${movie.id}`}
                   className="flex items-center gap-1 self-start text-xs font-extrabold text-primary"
                 >
                   상세 보기

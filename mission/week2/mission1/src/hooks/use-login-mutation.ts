@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "next/navigation";
 import { login } from "../api/auth/login";
 import { queryKeys } from "../api/query-keys";
 import { useAuthStore } from "../stores/auth-store";
 
 export function useLoginMutation() {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  const router = useRouter();
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
 
   return useMutation({
@@ -18,7 +18,7 @@ export function useLoginMutation() {
       queryClient.removeQueries({ queryKey: queryKeys.favorites.all });
       queryClient.removeQueries({ queryKey: queryKeys.ratings.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.me });
-      navigate({ to: "/" });
+      router.push("/");
     },
     onError: () => {
       alert("로그인에 실패했어요. 다시 시도해 주세요.");
