@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { useLoginMutation } from "@/hooks/use-login-mutation";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -85,7 +87,7 @@ export function LoginPage() {
 
       <p className="text-center text-xs text-[#606774]">
         처음이신가요?{" "}
-        <Link to="/signup" className="font-bold text-[#2563eb]">
+        <Link href="/signup" className="font-bold text-[#2563eb]">
           회원가입
         </Link>
       </p>

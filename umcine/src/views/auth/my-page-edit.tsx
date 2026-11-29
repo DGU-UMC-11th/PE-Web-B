@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import type { MemberInfo } from "@/api/members/me";
 import { useMeQuery } from "@/hooks/use-me-query";

@@ -1,8 +1,10 @@
+"use client";
+
 import { useState } from "react";
 import { checkEmailDuplicate } from "@/api/members/check-email-duplicate";
 import { checkNicknameDuplicate } from "@/api/members/check-nickname-duplicate";
 import { useSignupMutation } from "@/hooks/use-signup-mutation";
-// import { useNavigate } from "@tanstack/react-router";
+// import { useRouter } from "next/navigation";
 
 // 이메일 형식 검사
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -50,7 +52,7 @@ export function SignupPage() {
     nickname: DEFAULT_DUPLICATE_CHECK,
   });
 
-  // const navigate = useNavigate();
+  // const router = useRouter();
 
   // 모든 입력값이 유효하면 제출 버튼 활성화
   const isFormValid =
