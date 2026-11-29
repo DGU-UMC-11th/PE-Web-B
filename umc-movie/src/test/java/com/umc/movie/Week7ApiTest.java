@@ -1,6 +1,7 @@
 package com.umc.movie;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.umc.movie.repository.FavoriteRepository;
 import com.umc.movie.repository.MemberRepository;
 import com.umc.movie.repository.RatingRepository;
 import io.jsonwebtoken.Jwts;
@@ -31,9 +32,11 @@ class Week7ApiTest {
     @Autowired ObjectMapper objectMapper;
     @Autowired MemberRepository memberRepository;
     @Autowired RatingRepository ratingRepository;
+    @Autowired FavoriteRepository favoriteRepository;
 
     @BeforeEach
     void clean() {
+        favoriteRepository.deleteAll(); // member를 FK로 물고 있어서 먼저 지움
         ratingRepository.deleteAll();
         memberRepository.deleteAll();
     }
