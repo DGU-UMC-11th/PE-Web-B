@@ -1,6 +1,7 @@
 package com.umc.movie;
 
 import com.umc.movie.entity.Member;
+import com.umc.movie.repository.FavoriteRepository;
 import com.umc.movie.repository.MemberRepository;
 import com.umc.movie.repository.RatingRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,9 +24,11 @@ class Week6ApiTest {
     @Autowired MockMvc mvc;
     @Autowired MemberRepository memberRepository;
     @Autowired RatingRepository ratingRepository;
+    @Autowired FavoriteRepository favoriteRepository;
 
     @BeforeEach
     void clean() {
+        favoriteRepository.deleteAll(); // member를 FK로 물고 있어서 먼저 지움
         ratingRepository.deleteAll();
         memberRepository.deleteAll();
     }
