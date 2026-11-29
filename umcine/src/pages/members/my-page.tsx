@@ -1,13 +1,12 @@
 import { useState, type SubmitEvent } from "react";
 import { TextField } from "../../components/auth/text-field";
+import { StatusMessage } from "../../components/status-message";
+import { MyFavorites } from "../../components/members/my-favorites";
+import { MyRatings } from "../../components/members/my-ratings";
+import type { MemberInfo } from "../../api/members/me";
+import { useMeQuery } from "../../hooks/use-me-query";
+import { useUpdateMeMutation } from "../../hooks/use-update-me-mutation";
 import { isValidNickname } from "../../utils/auth/validation";
-
-// GET /members/me 응답 모양에 맞춘 임시 데이터 (API 연결은 8주차)
-const MOCK_MY_INFO = {
-  email: "movie@umc.com",
-  nickname: "영화광",
-  createdAt: "2026-09-02T21:14:03",
-};
 
 function formatDate(value: string) {
   const date = new Date(value);
@@ -15,7 +14,26 @@ function formatDate(value: string) {
 }
 
 export function MyPage() {
-  const [myInfo, setMyInfo] = useState(MOCK_MY_INFO);
+  const meQuery = useMeQuery();
+
+  if (meQuery.isPending) {
+    return <StatusMessage className="flex-1 py-24" message="내 정보를 불러오는 중이에요." />;
+  }
+  if (meQuery.isError) {
+    return <StatusMessage className="flex-1 py-24" message="내 정보를 불러오지 못했어요. 다시 로그인해 주세요." />;
+  }
+
+  return (
+    <main className="flex w-full flex-1 flex-col items-center gap-6 px-4 py-12 sm:py-20">
+      <MyInfoCard myInfo={meQuery.data} />
+      <MyFavorites />
+      <MyRatings />
+    </main>
+  );
+}
+
+function MyInfoCard({ myInfo }: { myInfo: MemberInfo }) {
+  const updateMeMutation = useUpdateMeMutation();
   const [isEditing, setIsEditing] = useState(false);
   const [nicknameInput, setNicknameInput] = useState(myInfo.nickname);
 
@@ -23,7 +41,7 @@ export function MyPage() {
   const isNicknameValid = isValidNickname(nicknameInput);
   const isChanged = trimmedNickname !== myInfo.nickname;
   const showNicknameError = nicknameInput.length > 0 && !isNicknameValid;
-  const canSave = isNicknameValid && isChanged;
+  const canSave = isNicknameValid && isChanged && !updateMeMutation.isPending;
 
   const handleStartEdit = () => {
     setNicknameInput(myInfo.nickname);
@@ -38,13 +56,15 @@ export function MyPage() {
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!canSave) return;
-    // PATCH /members/me 대신 지금은 화면 상태만 바꿈
-    setMyInfo((prev) => ({ ...prev, nickname: trimmedNickname }));
-    setIsEditing(false);
+    // 성공하면 hook 안에서 setQueryData로 ["members","me"] 캐시를 바로 바꿔서
+    // 헤더 닉네임까지 GET 없이 같이 바뀌어요.
+    updateMeMutation.mutate(
+      { nickname: trimmedNickname },
+      { onSuccess: () => setIsEditing(false) },
+    );
   };
 
   return (
-    <main className="flex w-full flex-1 items-start justify-center px-4 py-12 sm:py-20">
       <section className="w-full max-w-[560px] rounded-2xl border border-[#e0e4eb] bg-white px-6 py-8 sm:px-10 sm:py-10">
         <div className="flex items-center justify-between gap-4">
           <h1 className="m-0 text-2xl font-bold tracking-[-0.8px]">내 정보</h1>
@@ -104,7 +124,7 @@ export function MyPage() {
                 disabled={!canSave}
                 className="h-11 flex-1 rounded-lg bg-blue-600 text-sm font-semibold text-white disabled:bg-gray-300"
               >
-                저장
+                {updateMeMutation.isPending ? "저장 중" : "저장"}
               </button>
             </div>
           </form>
@@ -123,6 +143,5 @@ export function MyPage() {
           </dl>
         )}
       </section>
-    </main>
   );
 }

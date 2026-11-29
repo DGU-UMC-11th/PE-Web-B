@@ -1,4 +1,7 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMeQuery } from "../../hooks/use-me-query";
+import { useAuthStore } from "../../stores/auth-store";
 import { cn } from "../../utils/cn";
 
 const navLinkClass =
@@ -10,6 +13,20 @@ export function Header() {
   const isMoviesActive = pathname === "/" || pathname.startsWith("/movies");
   const isSearchActive = pathname.startsWith("/search");
   const isMyActive = pathname.startsWith("/me");
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const setAccessToken = useAuthStore((state) => state.setAccessToken);
+  const meQuery = useMeQuery();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    setAccessToken(null);
+    // 내 정보·즐겨찾기·평점은 로그인한 사람 기준 데이터라 같이 비워요.
+    queryClient.removeQueries({ queryKey: ["members", "me"] });
+    queryClient.removeQueries({ queryKey: ["favorites"] });
+    queryClient.removeQueries({ queryKey: ["ratings"] });
+    navigate({ to: "/" });
+  };
 
   return (
     <header className="flex h-auto min-h-[104px] shrink-0 items-center border-b border-gray-200 bg-white py-3 sm:h-[76px] sm:min-h-0 sm:py-0 md:h-[90px]">
@@ -60,12 +77,33 @@ export function Header() {
           >
             <img className="size-[22px] opacity-65" src="/icons/search.svg" alt="" />
           </Link>
-          <Link
-            to="/login"
-            className="grid h-9 place-items-center rounded-md bg-blue-600 px-3.5 text-sm font-semibold text-white no-underline sm:h-10 sm:px-[18px]"
-          >
-            로그인
-          </Link>
+          {!accessToken ? (
+            <Link
+              to="/login"
+              className="grid h-9 place-items-center rounded-md bg-blue-600 px-3.5 text-sm font-semibold text-white no-underline sm:h-10 sm:px-[18px]"
+            >
+              로그인
+            </Link>
+          ) : meQuery.isLoading ? (
+            // 첫 조회 중에는 버튼 크기만큼 자리만 잡아둬요.
+            <span className="h-9 w-24 animate-pulse rounded-md bg-gray-200 sm:h-10" />
+          ) : (
+            <>
+              <Link
+                to="/me"
+                className="grid h-9 place-items-center rounded-md border border-[#e0e4eb] bg-white px-3.5 text-sm font-semibold text-[#191b1f] no-underline sm:h-10"
+              >
+                {meQuery.data ? `${meQuery.data.nickname}님` : "마이페이지"}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="h-9 rounded-md px-2 text-sm text-gray-500 hover:text-[#191b1f] sm:h-10"
+              >
+                로그아웃
+              </button>
+            </>
+          )}
         </div>
       </div>
     </header>

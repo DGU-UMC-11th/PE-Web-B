@@ -1,6 +1,15 @@
-import { BookmarkButton } from "../../components/bookmark-button";
+import { FavoriteButton } from "../../components/favorites/favorite-button";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import type { Rating } from "../../api/ratings/ratings";
+import { useAuthStore } from "../../stores/auth-store";
+import {
+  useCreateRatingMutation,
+  useDeleteRatingMutation,
+  useMyRatingsQuery,
+  useUpdateRatingMutation,
+} from "../../hooks/use-ratings";
 import { useQuery } from "@tanstack/react-query";
 import { getMovieDetail } from "../../api/movies/get-movie-detail";
 import { MoviePoster } from "../../components/movies/movie-poster";
@@ -58,8 +67,9 @@ export function MovieDetailPage() {
 function MovieDetail({ movie }: { movie: TmdbMovieDetail }) {
   const backdropUrl = getTmdbBackdropUrl(movie.backdrop_path);
   const genres = movie.genres.map((genre) => genre.name).join(", ");
-  const [rating, setRating] = useState(0);
-  const [review, setReview] = useState("");
+  const myRatingsQuery = useMyRatingsQuery();
+  // GET /members/{memberId}/ratings 결과에서 이 영화에 남긴 내 평점을 찾아요.
+  const myRating = myRatingsQuery.data?.find((item) => item.movieId === movie.id);
 
   return (
     <main className="flex-1">
@@ -110,11 +120,41 @@ function MovieDetail({ movie }: { movie: TmdbMovieDetail }) {
           <div className="min-w-0">
             {movie.tagline && <h2 className="m-0 text-lg font-bold tracking-[-0.5px]">{movie.tagline}</h2>}
             <p className="mt-3 mb-0 text-[13px] leading-6 text-gray-600">{movie.overview || "줄거리 정보가 없어요."}</p>
-            <BookmarkButton movieId={movie.id} title={movie.title} className="mt-4" />
+            <FavoriteButton movieId={movie.id} title={movie.title} className="mt-4" />
           </div>
         </div>
 
-        <aside className="w-full border-gray-200 lg:w-[328px] lg:shrink-0 lg:border-l lg:pl-8">
+        {/* 내 평점을 불러오면 key가 바뀌어서 폼이 저장된 값으로 다시 시작돼요. */}
+        <RatingPanel key={myRating?.ratingId ?? "new"} movieId={movie.id} myRating={myRating} />
+      </div>
+    </main>
+  );
+}
+
+function RatingPanel({ movieId, myRating }: { movieId: number; myRating?: Rating }) {
+  const [rating, setRating] = useState(myRating?.score ?? 0);
+  const [review, setReview] = useState(myRating?.comment ?? "");
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const navigate = useNavigate();
+  const createMutation = useCreateRatingMutation();
+  const updateMutation = useUpdateRatingMutation();
+  const deleteMutation = useDeleteRatingMutation();
+  const isSaving = createMutation.isPending || updateMutation.isPending;
+
+  const handleSave = () => {
+    if (!accessToken) {
+      alert("로그인 후 평점을 남길 수 있어요.");
+      navigate({ to: "/login" });
+      return;
+    }
+    const body = { score: rating, comment: review.trim() };
+    // 이미 남긴 평점이 있으면 PATCH, 없으면 POST
+    if (myRating) updateMutation.mutate({ ratingId: myRating.ratingId, body });
+    else createMutation.mutate({ movieId, ...body });
+  };
+
+  return (
+    <aside className="w-full border-gray-200 lg:w-[328px] lg:shrink-0 lg:border-l lg:pl-8">
           <h2 className="m-0 text-lg font-bold">내 평점</h2>
           <p className="mt-1 mb-3 text-xs text-gray-400">별점은 필수, 후기는 선택이에요.</p>
 
@@ -150,13 +190,22 @@ function MovieDetail({ movie }: { movie: TmdbMovieDetail }) {
 
           <button
             type="button"
-            disabled={rating === 0}
+            disabled={rating === 0 || isSaving}
+            onClick={handleSave}
             className="mt-3 h-10 w-full rounded-md bg-[#191b1f] text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            평점 저장
+            {isSaving ? "저장 중" : myRating ? "평점 수정" : "평점 저장"}
           </button>
-        </aside>
-      </div>
-    </main>
+          {myRating && (
+            <button
+              type="button"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteMutation.mutate(myRating.ratingId)}
+              className="mt-2 h-10 w-full rounded-md border border-gray-200 bg-white text-sm font-semibold text-gray-600 disabled:opacity-50"
+            >
+              평점 삭제
+            </button>
+          )}
+    </aside>
   );
 }
