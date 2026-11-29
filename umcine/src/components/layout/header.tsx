@@ -1,5 +1,9 @@
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { useHydrated } from "../../hooks/use-hydrated";
 import { useMeQuery } from "../../hooks/use-me-query";
 import { useAuthStore } from "../../stores/auth-store";
 import { cn } from "../../utils/cn";
@@ -9,15 +13,17 @@ const navLinkClass =
 const activeNavLinkClass = "font-semibold text-[#191b1f] underline";
 
 export function Header() {
-  const pathname = useLocation({ select: (location) => location.pathname });
+  const pathname = usePathname();
   const isMoviesActive = pathname === "/" || pathname.startsWith("/movies");
   const isSearchActive = pathname.startsWith("/search");
   const isMyActive = pathname.startsWith("/me");
-  const accessToken = useAuthStore((state) => state.accessToken);
+  const hydrated = useHydrated();
+  const storedToken = useAuthStore((state) => state.accessToken);
+  const accessToken = hydrated ? storedToken : null;
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
   const meQuery = useMeQuery();
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleLogout = () => {
     setAccessToken(null);
@@ -25,14 +31,14 @@ export function Header() {
     queryClient.removeQueries({ queryKey: ["members", "me"] });
     queryClient.removeQueries({ queryKey: ["favorites"] });
     queryClient.removeQueries({ queryKey: ["ratings"] });
-    navigate({ to: "/" });
+    router.push("/");
   };
 
   return (
     <header className="flex h-auto min-h-[104px] shrink-0 items-center border-b border-gray-200 bg-white py-3 sm:h-[76px] sm:min-h-0 sm:py-0 md:h-[90px]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center gap-y-3.5 px-4 sm:flex-nowrap sm:px-6 md:px-8 xl:px-20">
         <Link
-          to="/"
+          href="/"
           className="flex items-center gap-2.5 text-lg tracking-[-0.6px] text-[#191b1f] no-underline sm:text-xl"
           aria-label="UMCine 홈"
         >
@@ -47,21 +53,21 @@ export function Header() {
           aria-label="주 메뉴"
         >
           <Link
-            to="/"
+            href="/"
             className={cn(navLinkClass, isMoviesActive && activeNavLinkClass)}
             aria-current={isMoviesActive ? "page" : undefined}
           >
             영화
           </Link>
           <Link
-            to="/search"
+            href="/search"
             className={cn(navLinkClass, isSearchActive && activeNavLinkClass)}
             aria-current={isSearchActive ? "page" : undefined}
           >
             검색
           </Link>
           <Link
-            to="/me"
+            href="/me"
             className={cn(navLinkClass, isMyActive && activeNavLinkClass)}
             aria-current={isMyActive ? "page" : undefined}
           >
@@ -71,7 +77,7 @@ export function Header() {
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <Link
-            to="/search"
+            href="/search"
             className="grid size-9 place-items-center rounded-lg border border-[#e0e4eb] bg-white sm:size-[42px]"
             aria-label="영화 검색"
           >
@@ -79,7 +85,7 @@ export function Header() {
           </Link>
           {!accessToken ? (
             <Link
-              to="/login"
+              href="/login"
               className="grid h-9 place-items-center rounded-md bg-blue-600 px-3.5 text-sm font-semibold text-white no-underline sm:h-10 sm:px-[18px]"
             >
               로그인
@@ -90,7 +96,7 @@ export function Header() {
           ) : (
             <>
               <Link
-                to="/me"
+                href="/me"
                 className="grid h-9 place-items-center rounded-md border border-[#e0e4eb] bg-white px-3.5 text-sm font-semibold text-[#191b1f] no-underline sm:h-10"
               >
                 {meQuery.data ? `${meQuery.data.nickname}님` : "마이페이지"}

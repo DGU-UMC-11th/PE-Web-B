@@ -1,16 +1,16 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "next/navigation";
 import { signup } from "../api/members/signup";
 
 export function useSignupMutation() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: signup,
     // 7주차 try 안의 성공 처리 → onSuccess
     onSuccess: (response) => {
       alert(response.message);
-      navigate({ to: "/login" });
+      router.push("/login");
     },
     // 7주차 catch → onError. 입력값은 그대로 남아서 다시 제출할 수 있어요.
     onError: () => {

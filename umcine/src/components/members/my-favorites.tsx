@@ -1,5 +1,7 @@
+"use client";
+
 import { useQueries } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { getMovieDetail } from "../../api/movies/get-movie-detail";
 import { useFavoritesQuery, useToggleFavoriteMutation } from "../../hooks/use-favorites";
 import { getTmdbPosterUrl } from "../../utils/movies/tmdb-image";
@@ -49,8 +51,7 @@ function FavoriteRow({ movieId, title, posterPath }: { movieId: number; title?: 
     <li className="flex items-center gap-3">
       <MoviePoster className="block aspect-[2/3] w-12 shrink-0 rounded-md" src={getTmdbPosterUrl(posterPath)} alt="" />
       <Link
-        to="/movies/$movieId"
-        params={{ movieId: String(movieId) }}
+        href={`/movies/${movieId}`}
         className="min-w-0 flex-1 truncate text-sm font-semibold text-[#191b1f] no-underline hover:underline"
       >
         {title ?? `영화 #${movieId}`}

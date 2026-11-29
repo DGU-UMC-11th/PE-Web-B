@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
 import { useDeleteRatingMutation, useMyRatingsQuery } from "../../hooks/use-ratings";
 
 export function MyRatings() {
@@ -21,8 +23,7 @@ export function MyRatings() {
             <li key={rating.ratingId} className="flex items-start gap-3 py-3">
               <div className="min-w-0 flex-1">
                 <Link
-                  to="/movies/$movieId"
-                  params={{ movieId: String(rating.movieId) }}
+                  href={`/movies/${rating.movieId}`}
                   className="text-sm font-semibold text-[#191b1f] no-underline hover:underline"
                 >
                   영화 #{rating.movieId}
