@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { useRatingMutations, useMyRating } from "../../hooks/use-ratings";
 import { cn } from "../../utils/cn";
 
@@ -21,7 +21,7 @@ export function MovieRatingSection({ movieId }: MovieRatingSectionProps) {
         <h2 className="text-base font-bold text-[#17191e]">내 평점</h2>
         <p className="text-sm text-[#606774]">
           평점을 남기려면{" "}
-          <Link to="/login" className="font-bold text-[#2563eb]">
+          <Link href="/login" className="font-bold text-[#2563eb]">
             로그인
           </Link>
           해 주세요.

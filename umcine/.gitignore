@@ -23,5 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# TanStack Router 임시 파일
-.tanstack/
+# Next.js
+.next/
+next-env.d.ts
