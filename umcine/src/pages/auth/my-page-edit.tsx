@@ -54,6 +54,7 @@ function MyPageEditForm({ member }: { member: MemberInfo }) {
           <button
             type="submit"
             disabled={!canSubmit || updateMeMutation.isPending}
+            className="h-[42px] rounded-lg bg-[#2563eb] px-4 text-sm font-extrabold text-white"
           >
             {updateMeMutation.isPending ? "저장 중" : "저장"}
           </button>

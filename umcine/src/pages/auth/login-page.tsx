@@ -75,7 +75,11 @@ export function LoginPage() {
         </div>
       </div>
 
-      <button type="submit" disabled={!canSubmit || loginMutation.isPending}>
+      <button
+        type="submit"
+        disabled={!canSubmit || loginMutation.isPending}
+        className="h-12 w-full rounded-lg bg-[#2563eb] text-sm font-bold text-white"
+      >
         {loginMutation.isPending ? "로그인 중" : "로그인"}
       </button>
 
