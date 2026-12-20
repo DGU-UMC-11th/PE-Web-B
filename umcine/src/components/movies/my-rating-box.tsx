@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import type { Rating } from "../../api/ratings/models.ts";
 import {
   useCreateRatingMutation,
@@ -29,7 +31,7 @@ export default function MyRatingBox({ movieId }: MyRatingBoxProps) {
       {!isLoggedIn ? (
         <p className="mt-3 text-sm text-gray-500">
           로그인하면 평점을 남길 수 있어요.{" "}
-          <Link to="/login" className="font-semibold text-blue-600 underline underline-offset-[3px]">
+          <Link href="/login" className="font-semibold text-blue-600 underline underline-offset-[3px]">
             로그인
           </Link>
         </p>

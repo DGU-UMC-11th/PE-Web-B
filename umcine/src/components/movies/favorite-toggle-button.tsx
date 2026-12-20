@@ -1,4 +1,6 @@
-import { useNavigate } from "@tanstack/react-router";
+"use client";
+
+import { useRouter } from "next/navigation";
 import { useFavoriteStatusQuery, useToggleFavoriteMutation } from "../../hooks/use-favorites.ts";
 import { useAuthStore } from "../../stores/auth-store.ts";
 import { cn } from "../../utils/cn.ts";
@@ -10,7 +12,7 @@ interface FavoriteToggleButtonProps {
 // 영화 상세의 즐겨찾기 버튼이에요.
 // GET /favorites/{movieId}로 현재 상태를 받고, 누르면 POST 또는 DELETE를 보내요.
 export default function FavoriteToggleButton({ movieId }: FavoriteToggleButtonProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const isLoggedIn = useAuthStore((state) => Boolean(state.accessToken));
   const statusQuery = useFavoriteStatusQuery(movieId);
   const toggleFavoriteMutation = useToggleFavoriteMutation();
@@ -22,7 +24,7 @@ export default function FavoriteToggleButton({ movieId }: FavoriteToggleButtonPr
   const handleClick = () => {
     if (!isLoggedIn) {
       alert("로그인하면 즐겨찾기할 수 있어요.");
-      navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
     if (isDisabled) return;

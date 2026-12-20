@@ -6,21 +6,19 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'src/routeTree.gen.ts']),
+  globalIgnores(['.next', 'next-env.d.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
+      // Next.js 전용 export(metadata, generateMetadata 등)를 허용하는 설정이에요.
+      reactRefresh.configs.next,
     ],
     languageOptions: {
-      globals: globals.browser,
+      // Server Component는 Node.js에서, Client Component는 브라우저에서 실행돼요.
+      globals: { ...globals.browser, ...globals.node },
     },
-  },
-  {
-    files: ['src/routes/**', 'src/context/**'],
-    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

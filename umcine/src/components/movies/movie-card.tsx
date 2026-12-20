@@ -1,4 +1,6 @@
-import { useNavigate } from "@tanstack/react-router";
+"use client";
+
+import { useRouter } from "next/navigation";
 import type { TmdbMovie } from "../../api/movies/models";
 import { useFavoritesQuery, useToggleFavoriteMutation } from "../../hooks/use-favorites.ts";
 import { useAuthStore } from "../../stores/auth-store.ts";
@@ -12,7 +14,7 @@ interface MovieCardProps {
 }
 
 export default function MovieCard({ movie, onSelectMovie }: MovieCardProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const isLoggedIn = useAuthStore((state) => Boolean(state.accessToken));
   // 카드마다 따로 요청하지 않고, 같은 queryKey의 즐겨찾기 목록 하나를 모든 카드가 함께 써요.
   const favoritesQuery = useFavoritesQuery();
@@ -27,7 +29,7 @@ export default function MovieCard({ movie, onSelectMovie }: MovieCardProps) {
     e.stopPropagation();
     if (!isLoggedIn) {
       alert("로그인하면 즐겨찾기할 수 있어요.");
-      navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
     if (favoritesQuery.isPending || toggleFavoriteMutation.isPending) return;
