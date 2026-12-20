@@ -1,22 +1,39 @@
 package com.umc.movie.config;
 
 import com.umc.movie.interceptor.AuthInterceptor;
-import lombok.RequiredArgsConstructor;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
-@RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
 
     private final AuthInterceptor authInterceptor;
+    private final String frontendOrigin;
+
+    public WebConfig(AuthInterceptor authInterceptor,
+                     @Value("${app.cors.frontend-origin:}") String frontendOrigin) {
+        this.authInterceptor = authInterceptor;
+        this.frontendOrigin = frontendOrigin;
+    }
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
+        // 로컬 개발 주소는 항상 열어두고, 배포 주소는 환경변수(FRONTEND_ORIGIN)로 받는다
+        List<String> origins = new ArrayList<>(List.of(
+                "http://localhost:5173",
+                "http://localhost:3000"
+        ));
+        if (frontendOrigin != null && !frontendOrigin.isBlank()) {
+            origins.add(frontendOrigin.trim());
+        }
+
         registry.addMapping("/**")
-                .allowedOrigins("http://localhost:5173")
+                .allowedOrigins(origins.toArray(String[]::new))
                 .allowedMethods("GET", "POST", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*");
     }

@@ -3,3 +3,9 @@ build/
 .idea/
 *.iml
 .env
+
+# 비밀값 / 배포 키
+*.pem
+.env*
+!.env.example
+application-secret.yml

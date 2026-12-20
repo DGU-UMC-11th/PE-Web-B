@@ -1,13 +1,16 @@
 spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/umc_movie
-    username: root
-    password: ${DB_PASSWORD}
+  profiles:
+    # 따로 지정하지 않으면 로컬 설정으로 실행 (EC2에서는 SPRING_PROFILES_ACTIVE=prod)
+    default: local
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
 
 jwt:
-  secret: ${JWT_SECRET}
   access-expiration: ${JWT_ACCESS_EXPIRATION:3600}
+
+app:
+  cors:
+    # 프론트 배포 주소 (Vercel). 로컬 주소는 WebConfig에서 항상 허용
+    frontend-origin: ${FRONTEND_ORIGIN:}
