@@ -1,5 +1,4 @@
 todo.md
-.tanstack/*
 
 .env.local
 
@@ -13,8 +12,8 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
-dist-ssr
+.next
+next-env.d.ts
 *.local
 
 # Editor directories and files

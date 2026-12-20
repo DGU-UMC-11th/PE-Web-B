@@ -1,15 +1,16 @@
+"use client";
+
 //pagination.tsx
 
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { popularMoviesQuery } from "../../api/movies/get-movies";
 import { ErrorMessage, LoadingMessage } from "../query-status";
 import MovieGrid from "./movie-grid";
 import { PageSelector } from "../page-bar/page-bar-selector";
 
-export default function Pagination() {
-    const { page = 1 } = useSearch({ from: "/" });
-    const navigate = useNavigate({ from: "/" });
+export default function Pagination({ page }: { page: number }) {
+    const router = useRouter();
     const { data, isPending, isError, isFetching, refetch } = useQuery(popularMoviesQuery(page));
 
     return (
@@ -31,7 +32,7 @@ export default function Pagination() {
                     <PageSelector
                         page={page}
                         totalPages={data.totalPages}
-                        onChange={(next) => navigate({ search: { page: next > 1 ? next : undefined } })}
+                        onChange={(next) => router.push(next > 1 ? `/?page=${next}` : "/")}
                     />
                 </>
             )}

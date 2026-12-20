@@ -1,6 +1,6 @@
 //movie-card.tsx
 
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { BookmarkButton } from "../bookmark-button";
 import Poster from "./poster";
 import type { MovieItem } from "../../types/movie";
@@ -12,7 +12,7 @@ type MovieCardProps = {
 export default function MovieCard({movie} : MovieCardProps) {
     return (
         <article className="relative min-w-0">
-            <Link to="/movies/$movieId" params={{movieId : String(movie.id)}}>
+            <Link href={`/movies/${movie.id}`}>
                 <Poster
                     className="block aspect-[221/250] w-full rounded-xl object-cover"
                     src={movie.posterUrl}

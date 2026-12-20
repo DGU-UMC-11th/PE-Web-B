@@ -1,5 +1,7 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "next/navigation";
 import { getFavoriteStatus } from "../api/favorites";
 import { useToggleFavoriteMutation } from "../hooks/use-toggle-favorite-mutation";
 import { useAuthStore } from "../stores/auth-store";
@@ -11,7 +13,7 @@ interface FavoriteButtonProps {
 // 영화 상세 페이지용 서버 즐겨찾기 버튼
 export function FavoriteButton({ movieId }: FavoriteButtonProps) {
   const accessToken = useAuthStore((state) => state.accessToken);
-  const navigate = useNavigate();
+  const router = useRouter();
   const statusQuery = useQuery({
     queryKey: ["favorites", movieId],
     queryFn: () => getFavoriteStatus(movieId),
@@ -24,7 +26,7 @@ export function FavoriteButton({ movieId }: FavoriteButtonProps) {
   const handleClick = () => {
     if (!accessToken) {
       alert("로그인이 필요해요.");
-      navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
     if (!statusQuery.data || toggleMutation.isPending) return;
