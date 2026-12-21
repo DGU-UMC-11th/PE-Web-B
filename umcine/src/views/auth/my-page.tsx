@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
 import { useQueries } from "@tanstack/react-query";
 import MovieGrid from "@/components/movies/movie-grid";
 import Pagination from "@/components/movies/pagination";
@@ -29,7 +31,7 @@ export function MyPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-[32px] font-bold text-[#17191e]">내 정보</h1>
         <Link
-          to="/me/edit"
+          href="/me/edit"
           className="flex h-[42px] items-center rounded-lg bg-[#2563eb] px-4 text-sm font-extrabold text-white"
         >
           정보 수정

@@ -1,4 +1,6 @@
-import { Link, useParams } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
 import { BookmarkButton } from "../../components/bookmark-button";
 import { MovieRatingSection } from "../../components/movies/movie-rating-section";
 import { getMovieDetailErrorMessage } from "../../utils/movies/get-movie-detail-error-message";
@@ -18,8 +20,13 @@ function formatRuntime(runtime: number | null) {
   return `${hours}시간 ${minutes}분`;
 }
 
-export function MovieDetailPage() {
-  const { movieId: movieIdParam } = useParams({ from: "/movies/$movieId" });
+interface MovieDetailPageProps {
+  movieId: string;
+}
+
+export function MovieDetailPage({
+  movieId: movieIdParam,
+}: MovieDetailPageProps) {
   const movieId = Number(movieIdParam);
   const isValidMovieId = Number.isInteger(movieId) && movieId > 0;
 
@@ -63,7 +70,7 @@ export function MovieDetailPage() {
               <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/30 to-transparent" />
 
               <div className="relative flex h-full flex-col justify-between px-20 py-6">
-                <Link to="/" className="w-fit text-[13px] font-bold">
+                <Link href="/" className="w-fit text-[13px] font-bold">
                   영화 목록
                 </Link>
 

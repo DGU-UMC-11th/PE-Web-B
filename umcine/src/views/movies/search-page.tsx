@@ -1,13 +1,19 @@
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { BookmarkButton } from "../../components/bookmark-button";
 import { getTmdbPosterUrl } from "../../utils/movies/tmdb-image";
 import { useQuery } from "@tanstack/react-query";
 import { movieQueries } from "../../api/movies/movie-queries";
 
-export function SearchPage() {
-  const { query } = useSearch({ from: "/search" });
-  const navigate = useNavigate({ from: "/search" });
+interface SearchPageProps {
+  query?: string;
+}
+
+export function SearchPage({ query }: SearchPageProps) {
+  const router = useRouter();
   const [searchText, setSearchText] = useState(query ?? "");
 
   const normalizedQuery = query?.trim() ?? "";
@@ -22,9 +28,9 @@ export function SearchPage() {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextQuery = searchText.trim();
-    navigate({
-      search: nextQuery ? { query: nextQuery } : {},
-    });
+    router.push(
+      nextQuery ? `/search?query=${encodeURIComponent(nextQuery)}` : "/search",
+    );
   }
 
   return (
@@ -100,8 +106,7 @@ export function SearchPage() {
                       {movie.overview}
                     </p>
                     <Link
-                      to="/movies/$movieId"
-                      params={{ movieId: String(movie.id) }}
+                      href={`/movies/${movie.id}`}
                       className="mt-2.5 w-fit text-xs font-bold text-blue-600"
                     >
                       상세 보기

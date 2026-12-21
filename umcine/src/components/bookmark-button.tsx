@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "next/navigation";
 import {
   useFavoriteStatusQuery,
   useFavoritesQuery,
@@ -28,14 +28,14 @@ export function BookmarkButton({
   movieId,
   source = "list",
 }: BookmarkButtonProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const accessToken = useAuthStore((state) => state.accessToken);
   const isBookmarked = useIsFavorite(movieId, source);
   const toggleMutation = useToggleFavoriteMutation();
 
   const handleClick = () => {
     if (!accessToken) {
-      navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
     if (toggleMutation.isPending) return;
